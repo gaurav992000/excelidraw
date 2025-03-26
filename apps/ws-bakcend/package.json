@@ -15,7 +15,9 @@
     "jsonwebtoken": "^9.0.2",
     "ws": "^8.18.1",
     "backend_common":"workspace:*",
-    "common":"workspace:*"
+    "common":"workspace:*",
+    "@repo/db":"workspace:*"
+
   },
   "keywords": [],
   "author": "",

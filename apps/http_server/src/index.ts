@@ -75,16 +75,64 @@ app.post("/signin", async (req, res) => {
         token
     })
 })
-
-app.post("/room",middleware,(req,res)=>{
-    const data=CreatRoomSchema.safeParse(req.body)
-    if(!data.success){
-      res.json({
-            message:"iconcorrect inputs"
-        })
-        return
-
+//@ts-ignore
+app.post("/room", middleware, async (req, res) => {
+    // @ts-ignore
+    console.log(req.userId);
+    //@ts-ignore
+    if (!req.userId) {
+        return res.status(403).json({ message: "Not authenticated" });
     }
+    
+    const parsedData = CreatRoomSchema.safeParse(req.body);
+    if (!parsedData.success) {
+        res.json({
+            message: "Incorrect inputs"
+        })
+        return;
+    }
+    // @ts-ignore: TODO: Fix this
+    const userId = req.userId;
+
+    try {
+        const room = await prismaClient.room.create({
+            data: {
+                slug: parsedData.data.name,
+                adminId: userId
+            }
+        })
+
+        res.json({
+            roomId: room.id
+        })
+    } catch(e) {
+        res.status(411).json({
+            message: "Room already exists with this name"
+        })
+    }
+})
+
+// by this end point we get the old chats
+app.get("/chats/:roomId", async (req,res)=>{
+    const roomId=Number(req.params.roomId)
+
+    const message=await prismaClient.chat.findMany({
+        where:{
+            roomId:roomId
+        },
+        orderBy:{
+            id:"desc"
+        },
+        take:50
+    })
+    res.json({
+        message
+    })
 
 })
-app.listen(3001)
+    
+
+
+
+
+app.listen(3000)
