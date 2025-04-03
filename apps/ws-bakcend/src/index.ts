@@ -60,7 +60,18 @@ User.push({
 
 
 ws.on('message', async function message(data){
-    const parsedData=JSON.parse(data as unknown as string);
+   
+    
+   let parsedData:any;
+if(typeof data!=="string"){
+    parsedData=JSON.parse(data.toString())
+}
+else{
+    // @ts-ignore
+    parsedData=JSON.parse(data.toString())
+}
+console.log(parsedData);
+
     if(parsedData.type==="join_room"){
         const user=User.find(x=>x.ws===ws);
         user?.rooms.push(parsedData.roomId)
@@ -82,7 +93,7 @@ if(parsedData.type==="chat"){
 
     await prismaClient.chat.create({
         data:{
-            roomId,
+            roomId:Number(roomId),
             message,
             userId
         }
@@ -92,7 +103,7 @@ if(parsedData.type==="chat"){
         if(user.rooms.includes(roomId)){
             user.ws.send(JSON.stringify({
                 type:"chat",
-                message:"message",
+                message:message,
                 roomId
             }))
         }

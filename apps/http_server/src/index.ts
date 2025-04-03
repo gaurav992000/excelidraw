@@ -5,10 +5,10 @@ import { middleware } from "./middelware";
 import { jwt_secret } from "backend_common/config";
 import { userschema,SigninSchema,CreatRoomSchema } from "common/types";
 import { prismaClient } from "@repo/db/client";
-
+import cors from "cors"
 const app=express();
 app.use(express.json())
-
+app.use(cors())
 
 app.post("/signup",async(req,res)=>{
     const Parsedata=userschema.safeParse(req.body)
@@ -113,26 +113,50 @@ app.post("/room", middleware, async (req, res) => {
 })
 
 // by this end point we get the old chats
-app.get("/chats/:roomId", async (req,res)=>{
-    const roomId=Number(req.params.roomId)
 
-    const message=await prismaClient.chat.findMany({
+app.get("/chats/:roomId", async (req, res) => {
+    try {
+        const roomId = Number(req.params.roomId);
+        console.log(req.params.roomId);
+        const messages = await prismaClient.chat.findMany({
+            where: {
+                roomId: roomId
+            },
+            orderBy: {
+                id: "desc"
+            },
+            take: 1000
+        });
+
+        res.json({
+            messages
+        })
+    } catch(e) {
+        console.log(e);
+        res.json({
+            messages: []
+        })
+    }
+    
+})
+
+
+
+
+app.get("/room/:slug",async (req ,res)=>{
+    const slug=req.params.slug;
+    const room=await prismaClient.room.findFirst({
         where:{
-            roomId:roomId
-        },
-        orderBy:{
-            id:"desc"
-        },
-        take:50
+            slug
+        }
     })
     res.json({
-        message
+        room
     })
-
 })
     
 
 
 
 
-app.listen(3000)
+app.listen(3001)
