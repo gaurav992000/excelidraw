@@ -11,6 +11,14 @@ export function Canvas({roomId,socket}:{roomId:string,socket:WebSocket}){
     console.log(socket);
     const[selectedtool,setselectedtool]=useState<shape>("cricle")
 
+
+    useEffect(()=>{
+        //@ts-ignore
+        //sharing state globaly by appling on windows object
+        window.selectedtool=selectedtool
+
+    },[selectedtool])
+
     useEffect(()=>{
         if(canvasRef.current){
             initDraw(canvasRef.current,roomId,socket)

@@ -12,8 +12,9 @@ type Shape =
     }
   | {
       type: "circle";
-      centerx: number;
-      centery: number;
+      centerX: number;
+      centerY: number;
+      radius:number;
     };
 
 export async function initDraw(canvas: HTMLCanvasElement, roomId: string,socket:WebSocket) {
@@ -67,13 +68,33 @@ socket.onmessage=(event)=>{
     //when the mouseup we store the canvas  shape in array
     const width = e.clientX - startX;
     const height = e.clientY - startY;
-    const shape:Shape={
-      type: "rect",
+    let shape:Shape|null=null;
+//@ts-ignore
+    const selectedtool=window.selectedtool
+    if(selectedtool==="rect"){
+
+      const shape:Shape={
+      //@ts-ignore
+      type: window.selectedtool,
       x: startX,
       y: startY,
       height,
       width,
     };
+    }else if(selectedtool==="circle"){
+      const radius=Math.max(width,height)/2
+      const shape:Shape={
+        type:"circle",
+        radius:radius,
+        centerX:startX+radius,
+        centerY:startY+radius
+      }
+
+    }
+    if(!shape){
+      return
+    }
+    
 
     existingShapes?.push(shape)
 //send the shapes to backend
@@ -107,8 +128,23 @@ if(socket.readyState===WebSocket.OPEN){
       // ctx.fillStyle = "rgb(0,0,0)"
       // ctx.fillRect(0, 0, canvas.width, canvas.height)
       ctx.strokeStyle = "rgb(255,255,255)";
+      //@ts-ignore
+if(selectedtool==="rect"){
+  ctx.strokeRect(startX, startY, width, height);
+  //@ts-ignore
+}else if(selectedtool==="cricle"){
+  const radius=Math.max(width,height)/2
+  const centerX=startX+radius
+  const centerY=startY+radius;
+  
+  ctx.beginPath();
+  ctx.arc(centerX,centerY,radius,0,Math.PI*2);
+  ctx.stroke();
+  ctx.closePath()
 
-      ctx.strokeRect(startX, startY, width, height);
+
+}
+      
     }
   });
 }
@@ -122,6 +158,12 @@ function clearCanvas(existingShapes: Shape[], canvas: HTMLCanvasElement, ctx: Ca
       if (shape.type === "rect") {
           ctx.strokeStyle = "rgba(255, 255, 255)"
           ctx.strokeRect(shape.x, shape.y, shape.width, shape.height);
+      }else if(shape.type==="circle"){
+        ctx.beginPath();
+        ctx.arc(shape.centerX,shape.centerY,shape.radius,0,Math.PI*2)
+        ctx.stroke();
+        ctx.closePath();
+
       }
   })
 }
