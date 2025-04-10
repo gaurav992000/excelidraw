@@ -3,26 +3,37 @@ import { initDraw } from "@/draw"
 import { useEffect,useRef, useState } from "react"
 import { Icon } from "./icon";
 import { Circle, Pencil, RectangleEllipsis } from "lucide-react";
-type shape="rect"|"cricle"|"pencil"
+import { Game } from "@/draw/Game";
+
+ export type tool="rect"|"circle"|"pencil"
 
 export function Canvas({roomId,socket}:{roomId:string,socket:WebSocket}){
 
     const canvasRef=useRef<HTMLCanvasElement>(null)
-    console.log(socket);
-    const[selectedtool,setselectedtool]=useState<shape>("cricle")
+   
+    const[game,setgame]=useState<Game>()
+    const[selectedtool,setselectedtool]=useState<tool>("circle")
 
 
     useEffect(()=>{
-        //@ts-ignore
-        //sharing state globaly by appling on windows object
-        window.selectedtool=selectedtool
+        game?.settool(selectedtool)
+       
+       
 
-    },[selectedtool])
+    },[selectedtool,game])
 
     useEffect(()=>{
         if(canvasRef.current){
-            initDraw(canvasRef.current,roomId,socket)
+            const g=new Game(canvasRef.current,socket,roomId);
+           
+            
+            setgame(g)
+              return()=>{
+            g.destroy()
         }
+        }
+
+      
     },[canvasRef])
 
 
@@ -43,7 +54,7 @@ export function Canvas({roomId,socket}:{roomId:string,socket:WebSocket}){
 
 
 
-function Topbar ({selectedtool,setselectedtool}:{selectedtool:shape,setselectedtool:(s:shape)=>void}){
+function Topbar ({selectedtool,setselectedtool}:{selectedtool:tool,setselectedtool:(s:tool)=>void}){
     return<div style={{
         position:"fixed",
         top:10,
@@ -51,7 +62,7 @@ function Topbar ({selectedtool,setselectedtool}:{selectedtool:shape,setselectedt
      }}>
         <div style={{display:"flex",color:"white"}}>
 <Icon activated={selectedtool==="pencil"} onclick={()=>{setselectedtool("pencil")}} icon={<Pencil></Pencil>}></Icon>
-<Icon onclick={()=>{setselectedtool("cricle")}} activated={selectedtool==="cricle"} icon={<Circle></Circle>}></Icon>
+<Icon onclick={()=>{setselectedtool("circle")}} activated={selectedtool==="circle"} icon={<Circle></Circle>}></Icon>
 <Icon onclick={()=>{setselectedtool("rect")}} activated={selectedtool==="rect"} icon={<RectangleEllipsis></RectangleEllipsis>}></Icon>
      </div>
      </div>

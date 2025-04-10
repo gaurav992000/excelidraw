@@ -73,7 +73,7 @@ socket.onmessage=(event)=>{
     const selectedtool=window.selectedtool
     if(selectedtool==="rect"){
 
-      const shape:Shape={
+       shape={
       //@ts-ignore
       type: window.selectedtool,
       x: startX,
@@ -83,7 +83,7 @@ socket.onmessage=(event)=>{
     };
     }else if(selectedtool==="circle"){
       const radius=Math.max(width,height)/2
-      const shape:Shape={
+      shape={
         type:"circle",
         radius:radius,
         centerX:startX+radius,
@@ -129,10 +129,12 @@ if(socket.readyState===WebSocket.OPEN){
       // ctx.fillRect(0, 0, canvas.width, canvas.height)
       ctx.strokeStyle = "rgb(255,255,255)";
       //@ts-ignore
+      const selectedtool=window.selectedtool
+      
 if(selectedtool==="rect"){
   ctx.strokeRect(startX, startY, width, height);
   //@ts-ignore
-}else if(selectedtool==="cricle"){
+}else if(selectedtool===" "){
   const radius=Math.max(width,height)/2
   const centerX=startX+radius
   const centerY=startY+radius;
